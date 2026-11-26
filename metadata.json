@@ -1,0 +1,6 @@
+{
+  "name": "SCTR La Positiva — Solicitud de Atención Médica",
+  "description": "Aplicación frontend estática en React y Tailwind para completar y generar el formulario oficial PDF de Solicitud de Atención Médica SCTR de La Positiva EPS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
