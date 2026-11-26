@@ -12,6 +12,7 @@ import {
   TIPO_ACCIDENTE_OPTIONS,
   TipoAccidenteId,
 } from '../types/sctr';
+import { computeAge, toggleArrayItem } from '../utils/sctrHelpers';
 import { BodyDiagramSelector } from './BodyDiagramSelector';
 import { SignatureInput } from './SignatureInput';
 
@@ -27,28 +28,6 @@ const inputBase =
   'w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-600 transition-colors';
 
 const monoInputBase = `${inputBase} font-mono tabular-nums`;
-
-function toggleArrayItem<T extends string>(arr: T[], item: T): T[] {
-  return arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item];
-}
-
-function computeAge(dia: string, mes: string, anio: string): string | null {
-  const d = parseInt(dia, 10);
-  const m = parseInt(mes, 10);
-  const y = parseInt(anio, 10);
-  if (isNaN(d) || isNaN(m) || isNaN(y) || anio.length !== 4 || y < 1920 || y > 2030) {
-    return null;
-  }
-  const birth = new Date(y, m - 1, d);
-  if (isNaN(birth.getTime())) return null;
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const monthDiff = today.getMonth() - birth.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-    age--;
-  }
-  return age >= 0 && age <= 120 ? String(age) : null;
-}
 
 export const SctrFormSections: React.FC<SctrFormSectionsProps> = ({
   data,

@@ -4,6 +4,7 @@ import { PdfPreviewPane } from './components/PdfPreviewPane';
 import { SctrFormSections } from './components/SctrFormSections';
 import { generateSctrPdfBlob } from './services/pdfGenerator';
 import { INITIAL_SCTR_DATA, SAMPLE_SCTR_DATA, SctrFormData } from './types/sctr';
+import { buildPdfFilename, countRecommendedFields } from './utils/sctrHelpers';
 
 const DRAFT_STORAGE_KEY = 'sctr_lapositiva_draft_v1';
 const COMPANY_STORAGE_KEY = 'sctr_lapositiva_company_v1';
@@ -101,14 +102,8 @@ export default function App() {
     }
     const url = URL.createObjectURL(blobToDownload);
     const a = document.createElement('a');
-    const cleanDoc = formData.numeroDocumento.replace(/[^a-zA-Z0-9]/g, '') || 'SCTR';
-    const cleanName =
-      formData.nombresApellidos
-        .trim()
-        .split(/[\s,]+/)[0]
-        ?.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]/g, '') || 'SOLICITUD';
     a.href = url;
-    a.download = `SOLICITUD_SCTR_${cleanDoc}_${cleanName}.pdf`.toUpperCase();
+    a.download = buildPdfFilename(formData);
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -181,31 +176,10 @@ export default function App() {
     e.target.value = '';
   };
 
-  const { filledFieldsCount, totalRecommendedFields } = useMemo(() => {
-    const checks = [
-      Boolean(formData.tipoSolicitud),
-      Boolean(formData.empresa.trim()),
-      Boolean(formData.ruc.trim()),
-      Boolean(formData.correo.trim()),
-      Boolean(formData.telefono.trim()),
-      Boolean(formData.nombresApellidos.trim()),
-      Boolean(formData.fechaNacimientoDia && formData.fechaNacimientoMes && formData.fechaNacimientoAnio),
-      Boolean(formData.numeroDocumento.trim()),
-      Boolean(formData.sexo),
-      Boolean(formData.cargoPuesto.trim()),
-      Boolean(formData.lugarOcurrencia.trim()),
-      Boolean(formData.fechaAccidenteDia && formData.fechaAccidenteMes && formData.fechaAccidenteAnio),
-      formData.tiposAccidente.length > 0 || Boolean(formData.tipoAccidenteOtros.trim()),
-      formData.fuentesLesion.length > 0 || Boolean(formData.fuenteLesionOtros.trim()),
-      formData.partesCuerpo.length > 0,
-      formData.lesionesSufridas.length > 0 || Boolean(formData.lesionSufridaOtros.trim()),
-      Boolean(formData.descripcionAccidente.trim()),
-    ];
-    return {
-      filledFieldsCount: checks.filter(Boolean).length,
-      totalRecommendedFields: checks.length,
-    };
-  }, [formData]);
+  const { filledFieldsCount, totalRecommendedFields } = useMemo(
+    () => countRecommendedFields(formData),
+    [formData]
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">

@@ -3,9 +3,9 @@ import {
   Circle,
   Document,
   DocumentProps,
+  Ellipse,
   G,
   Image,
-  Line,
   Page,
   Path,
   StyleSheet,
@@ -55,13 +55,13 @@ const styles = StyleSheet.create({
   },
   brandTitle: {
     fontSize: 16,
-    fontFamily: 'Helvetica-BoldOblique',
+    fontFamily: 'Helvetica-Bold',
     color: '#4B5563',
     letterSpacing: -0.3,
   },
   brandSub: {
     fontSize: 8.5,
-    fontFamily: 'Helvetica-BoldOblique',
+    fontFamily: 'Helvetica-Bold',
     color: '#4B5563',
     textAlign: 'right',
     marginRight: 18,
@@ -181,43 +181,23 @@ const styles = StyleSheet.create({
   },
   // Diagrama Anatómico (Sección 5)
   bodySectionWrap: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
-  bodyLabelColLeft: {
-    width: 78,
-    height: 176,
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    paddingRight: 2,
+  bodyDiagramContainer: {
+    position: 'relative',
+    width: 246,
+    height: 190.4,
   },
-  bodyLabelColRight: {
-    width: 96,
-    height: 176,
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingLeft: 2,
+  bodyDiagramImage: {
+    width: 246,
+    height: 190.4,
   },
-  bodyLabelPill: {
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  bodyLabelPillActive: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FEF2F2',
-  },
-  bodyLabelText: {
-    fontSize: 6.8,
-    color: TEXT_DARK,
-  },
-  bodyLabelTextActive: {
-    fontFamily: 'Helvetica-Bold',
-    color: '#B91C1C',
+  bodyDiagramOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   // Página 2 y 4
   narrativeBox: {
@@ -335,124 +315,53 @@ const PageFooter: React.FC<{ copyName: 'Copia Paciente' | 'Copia Clínica'; page
   </>
 );
 
+function getBodyDiagramSrc(): string {
+  if (typeof window !== 'undefined') {
+    const base = import.meta.env.BASE_URL || '/';
+    const norm = base.endsWith('/') ? base : `${base}/`;
+    return new URL(`${norm}assets/cuerpo_humano_sctr.png`, window.location.href).href;
+  }
+  return 'public/assets/cuerpo_humano_sctr.png';
+}
+
 const BodyDiagramPdf: React.FC<{ selected: BodyPartId[] }> = ({ selected }) => {
-  const leftParts = BODY_PARTS.filter((p) => p.side === 'left');
-  const rightParts = BODY_PARTS.filter((p) => p.side === 'right');
+  const diagramSrc = getBodyDiagramSrc();
 
   return (
     <View style={styles.bodySectionWrap}>
-      {/* Etiquetas Izquierdas */}
-      <View style={styles.bodyLabelColLeft}>
-        {leftParts.map((part) => {
-          const active = selected.includes(part.id);
-          return (
-            <View
-              key={part.id}
-              style={active ? [styles.bodyLabelPill, styles.bodyLabelPillActive] : styles.bodyLabelPill}
-            >
-              <Text
-                style={active ? [styles.bodyLabelText, styles.bodyLabelTextActive] : styles.bodyLabelText}
-              >
-                {part.label}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-
-      {/* Siluetas Anatómicas SVG */}
-      <Svg width="190" height="176" viewBox="0 0 360 320">
-        {/* Líneas guías hacia izquierda */}
-        {leftParts.map((part, idx) => {
-          const ly = 14 + idx * 29;
-          const tx = (part.svgTargetX / 100) * 360;
-          const ty = (part.svgTargetY / 100) * 320;
-          return (
-            <Line
-              key={`ll-${part.id}`}
-              x1="4"
-              y1={ly}
-              x2={tx}
-              y2={ty}
-              stroke="#94A3B8"
-              strokeWidth="1"
-            />
-          );
-        })}
-
-        {/* Líneas guías hacia derecha */}
-        {rightParts.map((part, idx) => {
-          const ly = 14 + idx * 29;
-          const tx = (part.svgTargetX / 100) * 360;
-          const ty = (part.svgTargetY / 100) * 320;
-          return (
-            <Line
-              key={`rl-${part.id}`}
-              x1="356"
-              y1={ly}
-              x2={tx}
-              y2={ty}
-              stroke="#94A3B8"
-              strokeWidth="1"
-            />
-          );
-        })}
-
-        {/* Silueta Frontal */}
-        <G stroke="#475569" strokeWidth="1.5" fill="#FFFFFF">
-          <Path d="M105 28 A13 16 0 1 0 105 60 A13 16 0 1 0 105 28 Z" />
-          <Path d="M99 59 L99 67 L111 67 L111 59" />
-          <Path d="M99 67 L77 74 L68 118 L61 154 L57 168 L63 170 L68 156 L76 122 L83 90 L85 138 L82 162 L128 162 L125 138 L127 90 L134 122 L142 156 L147 170 L153 168 L149 154 L142 118 L133 74 L111 67 Z" />
-          <Path d="M82 162 L83 173 L105 180 L127 173 L128 162 Z" fill="#F1F5F9" />
-          <Path d="M83 173 L86 225 L90 282 L85 296 L97 297 L100 282 L104 222 L105 180" />
-          <Path d="M127 173 L124 225 L120 282 L125 296 L113 297 L110 282 L106 222 L105 180" />
-        </G>
-
-        {/* Silueta Posterior */}
-        <G stroke="#475569" strokeWidth="1.5" fill="#FFFFFF">
-          <Path d="M255 28 A13 16 0 1 0 255 60 A13 16 0 1 0 255 28 Z" />
-          <Path d="M243 42 Q255 26 267 42" fill="#E2E8F0" />
-          <Path d="M249 59 L249 67 L261 67 L261 59" />
-          <Path d="M249 67 L227 74 L218 118 L211 154 L207 168 L213 170 L218 156 L226 122 L233 90 L235 138 L232 162 L278 162 L275 138 L277 90 L284 122 L292 156 L297 170 L303 168 L299 154 L292 118 L283 74 L261 67 Z" />
-          <Line x1="255" y1="72" x2="255" y2="152" stroke="#94A3B8" strokeWidth="1" />
-          <Path d="M232 162 L233 174 L255 178 L277 174 L278 162 Z" fill="#F1F5F9" />
-          <Path d="M233 174 L236 225 L240 282 L236 296 L247 297 L250 282 L254 222 L255 178" />
-          <Path d="M277 174 L274 225 L270 282 L274 296 L263 297 L260 282 L256 222 L255 178" />
-        </G>
-
-        {/* Marcadores Rojos en Zonas Seleccionadas */}
-        {BODY_PARTS.filter((p) => selected.includes(p.id)).map((part) => {
-          const cx =
-            part.side === 'left'
-              ? (part.svgTargetX / 100) * 360 + 10
-              : (part.svgTargetX / 100) * 360 - 10;
-          const cy = (part.svgTargetY / 100) * 320;
-          return (
+      <View style={styles.bodyDiagramContainer}>
+        <Image src={diagramSrc} style={styles.bodyDiagramImage} />
+        <Svg
+          width="246"
+          height="190.4"
+          viewBox="0 0 252 195"
+          style={styles.bodyDiagramOverlay}
+        >
+          {BODY_PARTS.filter((p) => selected.includes(p.id)).map((part) => (
             <G key={`mark-${part.id}`}>
-              <Circle cx={cx} cy={cy} r="9" stroke="#DC2626" strokeWidth="2.2" fill="none" />
-              <Circle cx={cx} cy={cy} r="2.5" fill="#DC2626" />
+              {/* Círculo sobre la etiqueta original */}
+              <Ellipse
+                cx={part.labelX}
+                cy={part.labelY}
+                rx={part.labelRx}
+                ry={part.labelRy}
+                stroke="#DC2626"
+                strokeWidth="1.5"
+                fill="none"
+              />
+              {/* Círculo exacto sobre el punto anatómico del dibujo */}
+              <Circle
+                cx={part.dotX}
+                cy={part.dotY}
+                r="5.2"
+                stroke="#DC2626"
+                strokeWidth="1.4"
+                fill="none"
+              />
+              <Circle cx={part.dotX} cy={part.dotY} r="1.6" fill="#DC2626" />
             </G>
-          );
-        })}
-      </Svg>
-
-      {/* Etiquetas Derechas */}
-      <View style={styles.bodyLabelColRight}>
-        {rightParts.map((part) => {
-          const active = selected.includes(part.id);
-          return (
-            <View
-              key={part.id}
-              style={active ? [styles.bodyLabelPill, styles.bodyLabelPillActive] : styles.bodyLabelPill}
-            >
-              <Text
-                style={active ? [styles.bodyLabelText, styles.bodyLabelTextActive] : styles.bodyLabelText}
-              >
-                {part.label}
-              </Text>
-            </View>
-          );
-        })}
+          ))}
+        </Svg>
       </View>
     </View>
   );

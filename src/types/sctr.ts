@@ -78,16 +78,13 @@ export interface BodyPartDefinition {
   id: BodyPartId;
   label: string;
   side: 'left' | 'right';
-  // Normalized coordinates (0-100) for the interactive SVG diagram
-  svgLabelX: number;
-  svgLabelY: number;
-  svgTargetX: number;
-  svgTargetY: number;
-  // PDF coordinates on Page 1 (Page 3 adds +3.6 to Y)
-  pdfX: number;
-  pdfY: number;
-  pdfRx: number;
-  pdfRy: number;
+  // Exact coordinates inside the 252x195 viewBox of public/assets/cuerpo_humano_sctr.png
+  dotX: number;
+  dotY: number;
+  labelX: number;
+  labelY: number;
+  labelRx: number;
+  labelRy: number;
 }
 
 export interface SctrFormData {
@@ -209,31 +206,31 @@ export const INDICACION_MEDICA_OPTIONS: { id: IndicaciónMedicaId; label: string
 ];
 
 export const BODY_PARTS: BodyPartDefinition[] = [
-  // Lado Izquierdo (Vista Frontal)
-  { id: 'ojos', label: 'Ojos', side: 'left', svgLabelX: 16, svgLabelY: 9, svgTargetX: 33.5, svgTargetY: 11.5, pdfX: 207, pdfY: 320.5, pdfRx: 18, pdfRy: 7 },
-  { id: 'orejas', label: 'Orejas', side: 'left', svgLabelX: 16, svgLabelY: 15.5, svgTargetX: 30, svgTargetY: 13.5, pdfX: 204, pdfY: 308.5, pdfRx: 21, pdfRy: 7 },
-  { id: 'nariz', label: 'Naríz', side: 'left', svgLabelX: 16, svgLabelY: 22, svgTargetX: 35, svgTargetY: 13.5, pdfX: 206, pdfY: 295.5, pdfRx: 19, pdfRy: 7 },
-  { id: 'boca', label: 'Boca', side: 'left', svgLabelX: 16, svgLabelY: 28, svgTargetX: 35, svgTargetY: 15.8, pdfX: 206, pdfY: 284.5, pdfRx: 19, pdfRy: 7 },
-  { id: 'brazo', label: 'Brazo', side: 'left', svgLabelX: 16, svgLabelY: 34.5, svgTargetX: 25.5, svgTargetY: 32, pdfX: 205, pdfY: 272.5, pdfRx: 20, pdfRy: 7 },
-  { id: 'torax', label: 'Tórax', side: 'left', svgLabelX: 16, svgLabelY: 42, svgTargetX: 35, svgTargetY: 31, pdfX: 205, pdfY: 257.5, pdfRx: 20, pdfRy: 7 },
-  { id: 'abdomen', label: 'Abdomen', side: 'left', svgLabelX: 16, svgLabelY: 49.5, svgTargetX: 35, svgTargetY: 40, pdfX: 200, pdfY: 245.5, pdfRx: 25, pdfRy: 7 },
-  { id: 'cadera', label: 'Cadera', side: 'left', svgLabelX: 16, svgLabelY: 56.5, svgTargetX: 28.5, svgTargetY: 48, pdfX: 204, pdfY: 233.5, pdfRx: 21, pdfRy: 7 },
-  { id: 'pelvis', label: 'Pelvis', side: 'left', svgLabelX: 16, svgLabelY: 63.5, svgTargetX: 35, svgTargetY: 51, pdfX: 205, pdfY: 219.5, pdfRx: 20, pdfRy: 7 },
-  { id: 'pierna', label: 'Pierna', side: 'left', svgLabelX: 16, svgLabelY: 75, svgTargetX: 31, svgTargetY: 74, pdfX: 204, pdfY: 197.5, pdfRx: 21, pdfRy: 7 },
-  { id: 'pie', label: 'Pie', side: 'left', svgLabelX: 16, svgLabelY: 93, svgTargetX: 30, svgTargetY: 93, pdfX: 208, pdfY: 146.5, pdfRx: 17, pdfRy: 7 },
+  // Lado Izquierdo (Vista Frontal) — coordenadas exactas del PDF oficial (252x195)
+  { id: 'ojos', label: 'Ojos', side: 'left', dotX: 82.7, dotY: 19.9, labelX: 39, labelY: 9.5, labelRx: 14, labelRy: 6.2 },
+  { id: 'orejas', label: 'Orejas', side: 'left', dotX: 80.6, dotY: 21.8, labelX: 36, labelY: 22.0, labelRx: 17, labelRy: 6.2 },
+  { id: 'nariz', label: 'Naríz', side: 'left', dotX: 87.5, dotY: 24.1, labelX: 38, labelY: 35.0, labelRx: 15, labelRy: 6.2 },
+  { id: 'boca', label: 'Boca', side: 'left', dotX: 86.7, dotY: 27.0, labelX: 39, labelY: 45.8, labelRx: 15, labelRy: 6.2 },
+  { id: 'brazo', label: 'Brazo', side: 'left', dotX: 68.0, dotY: 58.7, labelX: 37, labelY: 57.5, labelRx: 16, labelRy: 6.2 },
+  { id: 'torax', label: 'Tórax', side: 'left', dotX: 86.7, dotY: 73.7, labelX: 37, labelY: 72.8, labelRx: 16, labelRy: 6.2 },
+  { id: 'abdomen', label: 'Abdomen', side: 'left', dotX: 86.7, dotY: 85.4, labelX: 31, labelY: 84.5, labelRx: 24, labelRy: 6.2 },
+  { id: 'cadera', label: 'Cadera', side: 'left', dotX: 76.8, dotY: 97.7, labelX: 36, labelY: 96.8, labelRx: 18, labelRy: 6.2 },
+  { id: 'pelvis', label: 'Pelvis', side: 'left', dotX: 88.6, dotY: 97.7, labelX: 37, labelY: 110.8, labelRx: 16, labelRy: 6.2 },
+  { id: 'pierna', label: 'Pierna', side: 'left', dotX: 80.7, dotY: 121.4, labelX: 38, labelY: 132.8, labelRx: 17, labelRy: 6.2 },
+  { id: 'pie', label: 'Pie', side: 'left', dotX: 81.2, dotY: 184.7, labelX: 40, labelY: 183.8, labelRx: 14, labelRy: 6.2 },
 
-  // Lado Derecho (Vista Posterior)
-  { id: 'cabeza', label: 'Cabeza', side: 'right', svgLabelX: 84, svgLabelY: 10.5, svgTargetX: 65, svgTargetY: 10.5, pdfX: 378, pdfY: 313.5, pdfRx: 21, pdfRy: 7 },
-  { id: 'cuello', label: 'Cuello', side: 'right', svgLabelX: 84, svgLabelY: 18, svgTargetX: 65, svgTargetY: 18, pdfX: 377, pdfY: 299.5, pdfRx: 20, pdfRy: 7 },
-  { id: 'hombro', label: 'Hombro', side: 'right', svgLabelX: 84, svgLabelY: 25.5, svgTargetX: 73, svgTargetY: 23.5, pdfX: 379, pdfY: 285.5, pdfRx: 22, pdfRy: 7 },
-  { id: 'columna', label: 'Columna', side: 'right', svgLabelX: 84, svgLabelY: 32, svgTargetX: 65, svgTargetY: 34, pdfX: 381, pdfY: 275.5, pdfRx: 24, pdfRy: 7 },
-  { id: 'antebrazo', label: 'Antebrazo', side: 'right', svgLabelX: 84, svgLabelY: 38.5, svgTargetX: 75.5, svgTargetY: 40, pdfX: 383, pdfY: 265.5, pdfRx: 26, pdfRy: 7 },
-  { id: 'codo', label: 'Codo', side: 'right', svgLabelX: 84, svgLabelY: 46, svgTargetX: 74.5, svgTargetY: 35.5, pdfX: 375, pdfY: 249.5, pdfRx: 18, pdfRy: 7 },
-  { id: 'mano', label: 'Mano', side: 'right', svgLabelX: 84, svgLabelY: 54.5, svgTargetX: 77, svgTargetY: 49, pdfX: 376, pdfY: 231.5, pdfRx: 19, pdfRy: 7 },
-  { id: 'dedosMano', label: 'Dedos (de la mano)', side: 'right', svgLabelX: 84, svgLabelY: 64, svgTargetX: 78, svgTargetY: 53.5, pdfX: 385, pdfY: 207.5, pdfRx: 28, pdfRy: 11 },
-  { id: 'muslo', label: 'Muslo', side: 'right', svgLabelX: 84, svgLabelY: 74, svgTargetX: 70, svgTargetY: 60, pdfX: 377, pdfY: 187.5, pdfRx: 20, pdfRy: 7 },
-  { id: 'tobillo', label: 'Tobillo', side: 'right', svgLabelX: 84, svgLabelY: 83.5, svgTargetX: 68.5, svgTargetY: 89, pdfX: 378, pdfY: 168.5, pdfRx: 21, pdfRy: 7 },
-  { id: 'dedosPies', label: 'Dedos (de los pies)', side: 'right', svgLabelX: 84, svgLabelY: 93, svgTargetX: 70, svgTargetY: 94.5, pdfX: 385, pdfY: 144.5, pdfRx: 28, pdfRy: 11 },
+  // Lado Derecho (Vista Posterior) — coordenadas exactas del PDF oficial (252x195)
+  { id: 'cabeza', label: 'Cabeza', side: 'right', dotX: 146.0, dotY: 17.4, labelX: 209, labelY: 16.5, labelRx: 19, labelRy: 6.2 },
+  { id: 'cuello', label: 'Cuello', side: 'right', dotX: 147.1, dotY: 31.8, labelX: 207, labelY: 30.8, labelRx: 17, labelRy: 6.2 },
+  { id: 'hombro', label: 'Hombro', side: 'right', dotX: 162.9, dotY: 45.6, labelX: 211, labelY: 44.5, labelRx: 21, labelRy: 6.2 },
+  { id: 'columna', label: 'Columna', side: 'right', dotX: 144.2, dotY: 56.9, labelX: 213, labelY: 54.8, labelRx: 23, labelRy: 6.2 },
+  { id: 'antebrazo', label: 'Antebrazo', side: 'right', dotX: 163.2, dotY: 65.7, labelX: 215, labelY: 64.8, labelRx: 25, labelRy: 6.2 },
+  { id: 'codo', label: 'Codo', side: 'right', dotX: 164.0, dotY: 81.5, labelX: 205, labelY: 80.8, labelRx: 16, labelRy: 6.2 },
+  { id: 'mano', label: 'Mano', side: 'right', dotX: 167.0, dotY: 107.6, labelX: 206, labelY: 98.8, labelRx: 17, labelRy: 6.2 },
+  { id: 'dedosMano', label: 'Dedos (de la mano)', side: 'right', dotX: 162.6, dotY: 112.7, labelX: 221, labelY: 125.5, labelRx: 29, labelRy: 11.5 },
+  { id: 'muslo', label: 'Muslo', side: 'right', dotX: 152.2, dotY: 124.0, labelX: 207, labelY: 142.8, labelRx: 17, labelRy: 6.2 },
+  { id: 'tobillo', label: 'Tobillo', side: 'right', dotX: 149.6, dotY: 177.6, labelX: 207, labelY: 161.5, labelRx: 18, labelRy: 6.2 },
+  { id: 'dedosPies', label: 'Dedos (de los pies)', side: 'right', dotX: 153.5, dotY: 184.2, labelX: 221, labelY: 185.5, labelRx: 29, labelRy: 11.5 },
 ];
 
 export const INITIAL_SCTR_DATA: SctrFormData = {
